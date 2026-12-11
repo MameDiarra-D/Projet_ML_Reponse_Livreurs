@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <title>Soutenance Sujet 8 – Réponse des livreurs à Dakar</title>
+  <style>
+    @page {
+      size: 297mm 167mm;
+      margin: 0;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Segoe UI", Calibri, Arial, sans-serif;
+      color: #1e293b;
+      background: #ffffff;
+    }
+    .slide {
+      width: 297mm;
+      height: 167mm;
+      padding: 13mm 16mm 11mm 16mm;
+      page-break-after: always;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      border-top: 6px solid #1e3a8a;
+    }
+    .slide:last-child { page-break-after: auto; }
+    .slide.title-slide {
+      background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%);
+      color: #ffffff;
+      border-top: none;
+      justify-content: center;
+    }
+    .slide-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      border-bottom: 2px solid #cbd5e1;
+      padding-bottom: 5px;
+      margin-bottom: 10px;
+    }
+    .slide-header h2 {
+      margin: 0;
+      font-size: 20pt;
+      color: #1e3a8a;
+    }
+    .tag {
+      font-size: 9.5pt;
+      background: #eff6ff;
+      color: #1e40af;
+      padding: 3px 9px;
+      border-radius: 12px;
+      font-weight: 600;
+    }
+    .content {
+      flex: 1;
+      display: flex;
+      gap: 16px;
+      align-items: center;
+    }
+    .col { flex: 1; }
+    .col-wide { flex: 1.25; }
+    ul { margin: 4px 0; padding-left: 18px; font-size: 12.2pt; line-height: 1.48; }
+    li { margin-bottom: 7px; }
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin: 12px 0;
+    }
+    .kpi {
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-top: 4px solid #2563eb;
+      border-radius: 6px;
+      padding: 10px 12px;
+      text-align: center;
+    }
+    .kpi .val { font-size: 21pt; font-weight: 700; color: #1e3a8a; }
+    .kpi .lbl { font-size: 9.5pt; color: #475569; margin-top: 3px; }
+    .box {
+      background: #f8fafc;
+      border-left: 4px solid #2563eb;
+      padding: 10px 14px;
+      border-radius: 4px;
+      font-size: 11.5pt;
+      margin: 8px 0;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 10.5pt;
+    }
+    th, td {
+      border: 1px solid #cbd5e1;
+      padding: 6px 8px;
+      text-align: left;
+    }
+    th { background: #eff6ff; color: #1e3a8a; }
+    img.chart {
+      max-width: 100%;
+      max-height: 110mm;
+      border: 1px solid #e2e8f0;
+      border-radius: 6px;
+      display: block;
+      margin: 0 auto;
+    }
+    .footer {
+      font-size: 9pt;
+      color: #64748b;
+      display: flex;
+      justify-content: space-between;
+      border-top: 1px solid #e2e8f0;
+      padding-top: 5px;
+      margin-top: 8px;
+    }
+    .title-slide h1 { font-size: 28pt; margin: 10px 0 12px 0; line-height: 1.2; }
+    .title-slide .lead {
+      font-size: 13.5pt;
+      background: rgba(255,255,255,0.12);
+      border-left: 4px solid #38bdf8;
+      padding: 12px 16px;
+      border-radius: 4px;
+      margin: 16px 0;
+    }
+    .title-slide .team { font-size: 11.5pt; color: #e2e8f0; margin-top: 16px; }
+  </style>
+</head>
+<body>
+
+  <!-- Slide 1 -->
+  <div class="slide title-slide">
+    <div style="font-size:11pt; color:#93c5fd; text-transform:uppercase; letter-spacing:1px;">
+      Université Assane Seck de Ziguinchor · Master 2 · Apprentissage automatique
+    </div>
+    <h1>Prévoir la réponse des livreurs à une commande à Dakar</h1>
+    <div style="font-size:14pt; color:#cbd5e1;">Sujet 8 · Classification multiclasse sans fuite d'information</div>
+    <div class="lead">
+      <strong>Message principal :</strong> En ciblant les livreurs proches (&lt; 4 km), dans leur <code>zone_base</code> et en intégrant l'effet pluie, notre modèle <strong>Random Forest</strong> atteint <strong>F1 macro = 0,5519</strong> sur des livreurs jamais vus (contre <strong>0,2130</strong> pour la référence, soit <strong>+0,3389</strong>).
+    </div>
+    <div class="team">
+      <strong>Équipe :</strong> Mame Diarra Dramé (Données) &nbsp;|&nbsp; Mouhamed Sow (Modélisation) &nbsp;|&nbsp; Ernest Urbain Diatta (Évaluation &amp; Communication)
+    </div>
+  </div>
+
+  <!-- Slide 2 -->
+  <div class="slide">
+    <div class="slide-header">
+      <h2>1. Contexte métier et choix de la métrique</h2>
+      <span class="tag">Ernest · 0:45 – 1:45</span>
+    </div>
+    <div class="content">
+      <div class="col">
+        <ul>
+          <li><strong>Problème Dakar :</strong> Un livreur peut <strong>accepter</strong> (46,4 %), <strong>refuser</strong> (38,4 %) ou <strong>ignorer</strong> (15,2 %) une commande. Chaque rejet retarde la livraison.</li>
+          <li><strong>Tâche ML :</strong> Classification multiclasse supervisée sur <code>reponse</code>.</li>
+          <li><strong>Pourquoi le F1 macro ?</strong> La classe <code>ignore</code> est minoritaire (15,2 %). L'exactitude seule masquerait son oubli ; le F1 macro donne le même poids (1/3) aux trois classes.</li>
+          <li><strong>Compléments :</strong> Matrice de confusion 3 × 3 et log-loss.</li>
+        </ul>
+      </div>
+      <div class="col-wide">
+        <img class="chart" src="../05_Images_Graphiques/fig1_cible_et_manquants.png" alt="Cible et manquants" />
+      </div>
+    </div>
+    <div class="footer"><span>Sujet 8 · Réponse des livreurs à Dakar</span><span>Diapositive 2 / 12</span></div>
+  </div>
+
+  <!-- Slide 3 -->
+  <div class="slide">
+    <div class="slide-header">
+      <h2>2. Données, jointure et audit qualité</h2>
+      <span class="tag">Mame Diarra · 1:45 – 3:00</span>
+    </div>
+    <div class="content" style="flex-direction:column; align-items:stretch;">
+      <div class="kpi-grid">
+        <div class="kpi"><div class="val">26 000</div><div class="lbl">Commandes (<code>Commandes.csv</code>, 14 col.)</div></div>
+        <div class="kpi"><div class="val">600</div><div class="lbl">Livreurs uniques (<code>Riders.csv</code>, 7 col.)</div></div>
+        <div class="kpi"><div class="val">100 %</div><div class="lbl">Appariement <code>many_to_one</code>, 0 doublon</div></div>
+      </div>
+      <table>
+        <thead><tr><th>Variable incomplète</th><th>Manquants</th><th>Taux</th><th>Traitement dans le Pipeline</th></tr></thead>
+        <tbody>
+          <tr><td><code>pluie</code></td><td>1 296</td><td>4,98 %</td><td>Imputation par le mode + OneHotEncoder</td></tr>
+          <tr><td><code>note_moyenne</code></td><td>1 029</td><td>3,96 %</td><td>Imputation par la médiane + StandardScaler</td></tr>
+          <tr><td><code>distance_livreur_retrait_km</code></td><td>790</td><td>3,04 %</td><td>Imputation par la médiane + StandardScaler</td></tr>
+          <tr><td><code>mode_paiement</code></td><td>491</td><td>1,89 %</td><td>Imputation par le mode + OneHotEncoder</td></tr>
+        </tbody>
+      </table>
+      <div class="box">Aucune ligne ni colonne supprimée : les taux de manquants restent inférieurs à 5 % et sont traités sans fuite dans le Pipeline.</div>
+    </div>
+    <div class="footer"><span>Sujet 8 · Réponse des livreurs à Dakar</span><span>Diapositive 3 / 12</span></div>
+  </div>
+
+  <!-- Slide 4 -->
+  <div class="slide">
+    <div class="slide-header">
+      <h2>3. Exploration : distances et météo</h2>
+      <span class="tag">Mame Diarra · 3:00 – 4:00</span>
+    </div>
+    <div class="content">
+      <div class="col">
+        <ul>
+          <li><strong>Distance d'approche (<code>distance_livreur_retrait_km</code>) :</strong> <strong>3,91 km</strong> en moyenne pour <code>accepte</code> vs <strong>6,06 km</strong> (<code>ignore</code>) et <strong>8,71 km</strong> (<code>refuse</code>).</li>
+          <li><strong>Pluie :</strong> L'acceptation chute de <strong>48,0 % à 34,4 %</strong> sous la pluie ; le refus monte à <strong>50,5 %</strong>.</li>
+          <li><strong>Fatigue journalière :</strong> Plus <code>commandes_livreur_jour</code> augmente, plus les refus/ignorances progressent.</li>
+        </ul>
+      </div>
+      <div class="col-wide">
+        <img class="chart" src="../05_Images_Graphiques/fig2_distances_et_montants.png" style="max-height:52mm; margin-bottom:6px;" />
+        <img class="chart" src="../05_Images_Graphiques/fig3_contexte_meteo_heure.png" style="max-height:52mm;" />
+      </div>
+    </div>
+    <div class="footer"><span>Sujet 8 · Réponse des livreurs à Dakar</span><span>Diapositive 4 / 12</span></div>
+  </div>
+
+  <!-- Slide 5 -->
+  <div class="slide">
+    <div class="slide-header">
+      <h2>4. Profil du livreur et correspondance de zone</h2>
+      <span class="tag">Mame Diarra · 4:00 – 4:45</span>
+    </div>
+    <div class="content">
+      <div class="col">
+        <ul>
+          <li><strong>Zone habituelle (<code>zone_base</code>) :</strong> Lorsque le retrait est dans la <code>zone_base</code> du livreur, le taux d'acceptation atteint <strong>77,97 %</strong> (contre <strong>43,37 %</strong> hors zone).</li>
+          <li><strong>Véhicule :</strong> Voitures (<strong>52,1 %</strong>) et scooters (<strong>47,6 %</strong>) acceptent bien plus souvent que les vélos (<strong>34,4 %</strong>).</li>
+          <li><strong>Variable clé construite :</strong> <code>meme_zone_retrait_base</code>.</li>
+        </ul>
+      </div>
+      <div class="col-wide">
+        <img class="chart" src="../05_Images_Graphiques/fig4_profil_livreur_et_zones.png" alt="Profil livreur et zones" />
+      </div>
+    </div>
+    <div class="footer"><span>Sujet 8 · Réponse des livreurs à Dakar</span><span>Diapositive 5 / 12</span></div>
+  </div>
+
+  <!-- Slide 6 -->
+  <div class="slide">
+    <div class="slide-header">
+      <h2>5. Préparation sans fuite et Pipeline</h2>
+      <span class="tag">Mame Diarra · 4:45 – 5:45</span>
+    </div>
+    <div class="content" style="flex-direction:column; align-items:stretch;">
+      <div class="kpi-grid">
+        <div class="kpi"><div class="val">0 fuite</div><div class="lbl"><code>order_id</code> et <code>rider_id</code> exclus</div></div>
+        <div class="kpi"><div class="val">20 909</div><div class="lbl">Train (480 livreurs, 80 %)</div></div>
+        <div class="kpi"><div class="val">5 091</div><div class="lbl">Test (120 livreurs disjoints, 20 %)</div></div>
+      </div>
+      <div class="box">
+        <strong>Découpage groupé (<code>GroupShuffleSplit</code> sur <code>rider_id</code>) :</strong> Un même livreur apparaît ~43 fois. Le découpage par livreur empêche tout sur-apprentissage des profils individuels entre train et test.
+      </div>
+      <ul>
+        <li><strong>7 variables métier déterministes :</strong> <code>montant_par_km</code> (plancher 0,5 km), <code>meme_zone_retrait_base</code>, <code>meme_zone_course</code>, <code>ratio_avis</code>, <code>heure_sin</code>, <code>heure_cos</code>, <code>est_weekend</code>.</li>
+        <li><strong><code>ColumnTransformer</code> dans le <code>Pipeline</code> :</strong> Médiane + <code>StandardScaler</code> (16 numériques) ; Mode + <code>OneHotEncoder</code> (8 catégorielles).</li>
+      </ul>
+    </div>
+    <div class="footer"><span>Sujet 8 · Réponse des livreurs à Dakar</span><span>Diapositive 6 / 12</span></div>
+  </div>
+
+  <!-- Slide 7 -->
+  <div class="slide">
+    <div class="slide-header">
+      <h2>6. Comparaison de 5 familles en validation croisée</h2>
+      <span class="tag">Mouhamed · 5:45 – 7:00</span>
+    </div>
+    <div class="content">
+      <div class="col">
+        <ul>
+          <li><strong>Protocole :</strong> <code>GroupKFold(n_splits=5)</code> sur le train uniquement.</li>
+          <li><strong>Piège évité :</strong> Sans <code>class_weight="balanced"</code>, <code>LogReg</code> a une meilleure accuracy (0,6417) mais un F1 macro faible (0,4775) car il oublie <code>ignore</code>.</li>
+          <li><strong>Top modèles CV :</strong> <code>RandomForest (bal.)</code> <strong>0,5327 ± 0,0143</strong>, <code>LogReg (bal.)</code> <strong>0,5306</strong>, <code>HistGB (bal.)</code> <strong>0,5269</strong>.</li>
+        </ul>
+      </div>
+      <div class="col-wide">
+        <img class="chart" src="../05_Images_Graphiques/fig5_comparaison_cv.png" alt="Comparaison CV" />
+      </div>
+    </div>
+    <div class="footer"><span>Sujet 8 · Réponse des livreurs à Dakar</span><span>Diapositive 7 / 12</span></div>
+  </div>
+
+  <!-- Slide 8 -->
+  <div class="slide">
+    <div class="slide-header">
+      <h2>7. Réglage <code>GridSearchCV</code> et évaluation finale sur test</h2>
+      <span class="tag">Mouhamed · 7:00 – 8:30</span>
+    </div>
+    <div class="content">
+      <div class="col">
+        <ul>
+          <li><strong>Réglage CV :</strong> <code>RandomForest</code> (<code>max_depth=14</code>, <code>min_samples_leaf=6</code>) retenu à <strong>0,5340 ± 0,0116</strong> (vs HistGB 0,5333, LogReg 0,5306).</li>
+          <li><strong>Test unique (5 091 lignes) :</strong>
+            <ul>
+              <li><strong>F1 macro : 0,5519</strong> (+0,3389 vs Dummy 0,2130)</li>
+              <li><strong>Accuracy : 0,6195</strong> · <strong>Log-loss : 0,9033</strong></li>
+              <li>F1 par classe : <code>accepte</code> <strong>0,7056</strong> · <code>refuse</code> <strong>0,6423</strong> · <code>ignore</code> <strong>0,3076</strong></li>
+            </ul>
+          </li>
+        </ul>
+      </div>
+      <div class="col-wide">
+        <img class="chart" src="../05_Images_Graphiques/fig6_matrice_confusion_test.png" alt="Matrice de confusion test" />
+      </div>
+    </div>
+    <div class="footer"><span>Sujet 8 · Réponse des livreurs à Dakar</span><span>Diapositive 8 / 12</span></div>
+  </div>
+
+  <!-- Slide 9 -->
+  <div class="slide">
+    <div class="slide-header">
+      <h2>8. Non supervisé (<code>KMeans</code>) et anomalies (<code>IsolationForest</code>)</h2>
+      <span class="tag">Mouhamed / Ernest · 8:30 – 9:30</span>
+    </div>
+    <div class="content">
+      <div class="col">
+        <ul>
+          <li><strong>3 segments de livreurs (train) :</strong>
+            <ul>
+              <li><strong>Cluster 0 (67 vétérans, 1 873 courses) :</strong> n'ignorent presque jamais (<strong>11 %</strong>).</li>
+              <li><strong>Cluster 1 (248 réguliers, note 4,51) :</strong> meilleur taux d'acceptation (<strong>48 %</strong>).</li>
+              <li><strong>Cluster 2 (165 livreurs, note 3,96) :</strong> le plus d'ignorances (<strong>17 %</strong>) et le moins d'acceptation (<strong>44 %</strong>).</li>
+            </ul>
+          </li>
+          <li><strong>Anomalies (<code>IsolationForest</code> 3 %) :</strong> <strong>63,22 % de refus</strong> (vs 37,67 % normal).</li>
+        </ul>
+      </div>
+      <div class="col-wide">
+        <img class="chart" src="../05_Images_Graphiques/fig7_kmeans_livreurs.png" alt="KMeans livreurs" />
+      </div>
+    </div>
+    <div class="footer"><span>Sujet 8 · Réponse des livreurs à Dakar</span><span>Diapositive 9 / 12</span></div>
+  </div>
+
+  <!-- Slide 10 -->
+  <div class="slide">
+    <div class="slide-header">
+      <h2>9. Interprétation, limites et enjeux éthiques</h2>
+      <span class="tag">Ernest · 9:30 – 10:45</span>
+    </div>
+    <div class="content">
+      <div class="col">
+        <ul>
+          <li><strong>Top variables (permutation) :</strong> <code>distance_livreur_retrait_km</code> (<strong>0,1403</strong>), <code>anciennete_jours</code> (0,0238), <code>montant_fcfa</code> (0,0120), <code>pluie</code> (0,0061).</li>
+          <li><strong>Limites :</strong> Données simulées, absence de trafic temps réel (VDN/Plateau) et de coordonnées GPS intra-quartier.</li>
+          <li><strong>Éthique :</strong> Éviter une boucle d'exclusion contre les nouveaux livreurs ou les vélos ; garder le score comme aide au classement.</li>
+        </ul>
+      </div>
+      <div class="col-wide">
+        <img class="chart" src="../05_Images_Graphiques/fig8_importance_variables.png" alt="Importance variables" />
+      </div>
+    </div>
+    <div class="footer"><span>Sujet 8 · Réponse des livreurs à Dakar</span><span>Diapositive 10 / 12</span></div>
+  </div>
+
+  <!-- Slide 11 -->
+  <div class="slide">
+    <div class="slide-header">
+      <h2>10. Conclusion, recommandations et déploiement</h2>
+      <span class="tag">Tous · 10:45 – 12:00</span>
+    </div>
+    <div class="content" style="flex-direction:column; align-items:stretch;">
+      <div class="box">
+        <strong>Message final :</strong> Un <code>Pipeline</code> Random Forest sans fuite d'information fait passer le F1 macro de <strong>0,2130</strong> à <strong>0,5519</strong> (+0,3389) sur des livreurs jamais vus et fournit des leviers concrets pour l'envoi de courses à Dakar.
+      </div>
+      <div class="kpi-grid">
+        <div class="kpi"><div class="val">&lt; 4 km</div><div class="lbl">Prioriser proximité &amp; <code>zone_base</code> (78 % accepte)</div></div>
+        <div class="kpi"><div class="val">Prime pluie</div><div class="lbl">Compenser la chute à 34,4 % sous la pluie</div></div>
+        <div class="kpi"><div class="val">Streamlit</div><div class="lbl">App prête (<code>app/app.py</code> + <code>.joblib</code>)</div></div>
+      </div>
+      <ul>
+        <li><strong>Prochaines étapes :</strong> Réduire le délai d'expiration face à un fort score <code>P(ignore)</code> et collecter des données GPS et trafic réelles.</li>
+      </ul>
+    </div>
+    <div class="footer"><span>Sujet 8 · Réponse des livreurs à Dakar</span><span>Diapositive 11 / 12</span></div>
+  </div>
+
+  <!-- Slide 12 (Secours) -->
+  <div class="slide">
+    <div class="slide-header">
+      <h2>Diapositive de secours · Synthèse chiffrée</h2>
+      <span class="tag">Réponses au jury</span>
+    </div>
+    <div class="content" style="flex-direction:column; align-items:stretch;">
+      <table>
+        <thead><tr><th>Étape</th><th>Protocole / Paramètres</th><th>Résultat clé</th></tr></thead>
+        <tbody>
+          <tr><td>Données</td><td><code>Commandes.csv</code> (26 000) + <code>Riders.csv</code> (600)</td><td>26 000 × 20 · <code>accepte</code> 46,4 % / <code>refuse</code> 38,4 % / <code>ignore</code> 15,2 %</td></tr>
+          <tr><td>Split</td><td><code>GroupShuffleSplit(0.20, rs=42)</code> sur <code>rider_id</code></td><td>Train 20 909 (480 liv.) · Test 5 091 (120 liv. disjoints)</td></tr>
+          <tr><td>CV (5 plis)</td><td><code>GroupKFold(5)</code> · <code>f1_macro</code></td><td>Dummy 0,2108 · k-NN 0,4484 · LogReg 0,5306 · HistGB 0,5333 · <strong>RF 0,5340</strong></td></tr>
+          <tr><td>Test final</td><td>Évalué 1 seule fois (<code>RandomForest</code>)</td><td><strong>F1 macro 0,5519</strong> · Acc 0,6195 · Log-loss 0,9033 (+0,3389 vs Dummy)</td></tr>
+          <tr><td>Non supervisé</td><td><code>KMeans(k=3)</code> + <code>IsolationForest(3%)</code></td><td>Vétérans 11 % ignore · Anomalies 63,22 % refus</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="footer"><span>Sujet 8 · Diapositive de secours</span><span>Diapositive 12 / 12</span></div>
+  </div>
+
+</body>
+</html>
